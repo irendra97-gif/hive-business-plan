@@ -1,0 +1,1206 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Hive Innovation Cluster - Ultimate Beehive Dashboard V11</title>
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700;800&family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <!-- FontAwesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+    <style>
+        /* Variables */
+        :root {
+            --primary: #5c4033; 
+            --secondary: #f9a826; 
+            --accent: #fffdd0; 
+            --honey-glow: rgba(249, 168, 38, 0.6);
+
+            /* Light Theme */
+            --bg-body: #fdfbf7; 
+            --card-bg: rgba(255, 255, 255, 0.8);
+            --text-dark: #2c1e16;
+            --text-light: #5c4a40;
+            --border: #ebd9c8;
+            --shadow: rgba(92, 64, 51, 0.08);
+            --shadow-hover: rgba(249, 168, 38, 0.25);
+            --card-border: rgba(249, 168, 38, 0.3);
+            --timeline-bg: #ffffff;
+            --glass-shine: rgba(255, 255, 255, 0.6);
+            --selection-bg: rgba(249, 168, 38, 0.3);
+            --gradient-text: linear-gradient(90deg, #5c4033, #b37b12);
+        }
+
+        [data-theme="dark"] {
+            --bg-body: #120e0c; 
+            --card-bg: rgba(30, 22, 18, 0.7);
+            --text-dark: #fdfbf7;
+            --text-light: #d1c4bc;
+            --border: #3e2b22;
+            --shadow: rgba(0, 0, 0, 0.6);
+            --shadow-hover: rgba(249, 168, 38, 0.25);
+            --card-border: rgba(249, 168, 38, 0.3);
+            --accent: #2c1e16;
+            --timeline-bg: #1e1612;
+            --glass-shine: rgba(255, 255, 255, 0.05);
+            --selection-bg: rgba(249, 168, 38, 0.5);
+            --gradient-text: linear-gradient(90deg, #f9a826, #ffd17a);
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+
+        ::selection { background: var(--selection-bg); color: var(--text-dark); }
+
+        body {
+            font-family: 'Poppins', sans-serif;
+            background-color: var(--bg-body);
+            color: var(--text-dark);
+            display: flex;
+            height: 100vh;
+            overflow: hidden;
+            transition: background-color 0.5s ease, color 0.5s ease;
+            cursor: none; 
+        }
+
+        h1, h2, h3, .nav-category-title { font-family: 'Playfair Display', serif; }
+
+        /* --- Perfected Custom Beehive Cursor --- */
+        .cursor-dot {
+            width: 10px; height: 10px;
+            background-color: var(--secondary);
+            clip-path: polygon(50% 0%, 100% 25%, 100% 75%, 50% 100%, 0% 75%, 0% 25%);
+            position: fixed; pointer-events: none; z-index: 9999;
+            transform: translate(-50%, -50%); transition: width 0.2s, height 0.2s, background-color 0.2s;
+            box-shadow: 0 0 10px var(--secondary);
+        }
+
+        .cursor-outline {
+            width: 40px; height: 40px;
+            position: fixed; pointer-events: none; z-index: 9998;
+            transform: translate(-50%, -50%); transition: width 0.2s, height 0.2s;
+            background-image: url('data:image/svg+xml;utf8,<svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg"><polygon points="50,4 92,28 92,72 50,96 8,72 8,28" fill="none" stroke="%23f9a826" stroke-width="4"/></svg>');
+            background-size: 100% 100%;
+            transition-timing-function: ease-out;
+        }
+
+        /* Cursor Trail */
+        .cursor-trail {
+            position: fixed; width: 6px; height: 6px; background-color: var(--secondary);
+            clip-path: polygon(50% 0%, 100% 25%, 100% 75%, 50% 100%, 0% 75%, 0% 25%);
+            pointer-events: none; z-index: 9996; transform: translate(-50%, -50%);
+            animation: fadeTrail 0.8s forwards cubic-bezier(0.1, 0.8, 0.3, 1);
+        }
+        @keyframes fadeTrail {
+            0% { opacity: 0.6; transform: translate(-50%, -50%) scale(1); }
+            100% { opacity: 0; transform: translate(-50%, 15px) scale(0.1); }
+        }
+
+        .ripple {
+            position: fixed; background-color: var(--secondary);
+            clip-path: polygon(50% 0%, 100% 25%, 100% 75%, 50% 100%, 0% 75%, 0% 25%);
+            pointer-events: none; transform: translate(-50%, -50%);
+            animation: rippleHex 0.7s cubic-bezier(0.1, 0.8, 0.3, 1) forwards; z-index: 9997;
+        }
+        @keyframes rippleHex { 
+            0% { width: 0; height: 0; opacity: 0.8; } 
+            100% { width: 200px; height: 200px; opacity: 0; } 
+        }
+
+        /* Scrollbar */
+        ::-webkit-scrollbar { width: 8px; }
+        ::-webkit-scrollbar-track { background: transparent; }
+        ::-webkit-scrollbar-thumb { background: rgba(249, 168, 38, 0.5); border-radius: 4px; }
+        ::-webkit-scrollbar-thumb:hover { background: var(--secondary); }
+
+        /* Canvas Background */
+        #honeycomb-canvas { position: fixed; top: 0; left: 0; width: 100%; height: 100%; z-index: 0; pointer-events: none; }
+
+        /* Ambient Orbs (Golden Honey) */
+        .ambient-orb {
+            position: fixed; border-radius: 50%; filter: blur(90px); z-index: 0; opacity: 0.4;
+            pointer-events: none; transition: background 1s ease;
+        }
+        .orb-1 { top: -10%; left: -10%; width: 45vw; height: 45vw; background: rgba(249, 168, 38, 0.2); animation: floatOrb 25s infinite alternate; }
+        .orb-2 { bottom: -10%; right: -10%; width: 55vw; height: 55vw; background: rgba(249, 168, 38, 0.15); animation: floatOrb 30s infinite alternate-reverse; }
+        [data-theme="dark"] .orb-1 { background: rgba(249, 168, 38, 0.1); }
+        [data-theme="dark"] .orb-2 { background: rgba(249, 168, 38, 0.08); }
+        @keyframes floatOrb { 0% { transform: translate(0, 0); } 100% { transform: translate(8%, 8%); } }
+
+        /* Sidebar */
+        .sidebar {
+            width: 310px; background: linear-gradient(180deg, #3a261d 0%, var(--primary) 100%);
+            color: #ffffff; display: flex; flex-direction: column; box-shadow: 4px 0 30px rgba(0,0,0,0.4); z-index: 10;
+            position: relative; overflow: hidden;
+        }
+        .sidebar::before {
+            content: ''; position: absolute; top: 0; left: 0; width: 100%; height: 100%;
+            background-image: url('data:image/svg+xml;utf8,<svg width="40" height="69.282" xmlns="http://www.w3.org/2000/svg"><path d="M 40 17.321 L 20 5.774 L 0 17.321 L 0 40.415 L 20 51.962 L 40 40.415 Z" fill="none" stroke="rgba(255,255,255,0.03)" stroke-width="1"/></svg>');
+            background-size: 40px 69.282px; z-index: 0; pointer-events: none;
+        }
+
+        .sidebar-header { padding: 35px 20px 25px; text-align: center; border-bottom: 1px solid rgba(255,255,255,0.05); position: relative; z-index: 1;}
+        .sidebar-header h2 { font-size: 2.2rem; color: var(--secondary); letter-spacing: 2px; margin-bottom: 5px; display: flex; align-items: center; justify-content: center; gap: 10px; text-shadow: 0 0 15px rgba(249,168,38,0.5); }
+        .sidebar-header h2 i { animation: pulseHex 3s ease-in-out infinite; }
+        @keyframes pulseHex { 0% { transform: scale(1); } 50% { transform: scale(1.15); color: #fff; } 100% { transform: scale(1); } }
+        .sidebar-header p { font-size: 0.85rem; color: rgba(255,255,255,0.7); font-weight: 300; }
+
+        .nav-menu { flex: 1; overflow-y: auto; padding: 15px 0; z-index: 1; position: relative; }
+        .nav-category { margin-bottom: 15px; }
+        .nav-category-title { padding: 8px 25px; font-size: 0.8rem; color: var(--secondary); text-transform: uppercase; letter-spacing: 2px; opacity: 0.9; }
+
+        .nav-item {
+            padding: 10px 25px; cursor: pointer; transition: color 0.3s, background 0.3s, border 0.3s;
+            font-size: 0.85rem; border-left: 4px solid transparent; color: rgba(255, 255, 255, 0.6);
+            display: flex; align-items: center; gap: 15px; position: relative; overflow: hidden;
+        }
+        .nav-item::before {
+            content: ''; position: absolute; top: 0; left: -100%; width: 100%; height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(249,168,38,0.2), transparent); transition: left 0.5s ease;
+        }
+        .nav-item:hover::before { left: 100%; }
+        .nav-item:hover { color: #fff; background: rgba(0,0,0,0.2); }
+        .nav-item:hover i { transform: scale(1.2); color: var(--secondary); }
+        .nav-item.active { background-color: rgba(249, 168, 38, 0.2); border-left-color: var(--secondary); color: #fff; font-weight: 500; }
+        .nav-item.active i { color: var(--secondary); text-shadow: 0 0 10px rgba(249,168,38,0.8); }
+        .nav-item i { width: 20px; text-align: center; transition: transform 0.3s ease, color 0.3s ease; }
+
+        /* Main Content */
+        .main-content { flex: 1; display: flex; flex-direction: column; position: relative; z-index: 1; }
+
+        .topbar {
+            height: 80px; background-color: var(--card-bg); backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px);
+            border-bottom: 1px solid var(--border); display: flex; align-items: center; justify-content: space-between;
+            padding: 0 40px; box-shadow: 0 4px 30px var(--shadow); z-index: 5; transition: background-color 0.5s ease, border-color 0.5s ease;
+        }
+        .topbar h1 { font-size: 1.6rem; color: var(--primary); display: flex; align-items: center; gap: 15px; }
+        [data-theme="dark"] .topbar h1 { color: var(--secondary); }
+
+        .theme-toggle {
+            background: rgba(249, 168, 38, 0.15); 
+            color: var(--secondary);
+            width: 48px; height: 48px; 
+            cursor: pointer; font-size: 1.25rem;
+            display: flex; align-items: center; justify-content: center;
+            clip-path: polygon(50% 0%, 100% 25%, 100% 75%, 50% 100%, 0% 75%, 0% 25%);
+            border: none; 
+            transition: all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+        .theme-toggle:hover { 
+            background: var(--secondary); 
+            color: var(--bg-body); 
+            transform: scale(1.1) rotate(15deg); 
+        }
+
+        #scroll-progress { position: absolute; bottom: -1px; left: 0; height: 4px; background: var(--secondary); width: 0%; box-shadow: 0 0 15px var(--secondary); transition: width 0.1s linear; }
+
+        .content-area { flex: 1; padding: 40px; overflow-y: auto; scroll-behavior: smooth; position: relative; }
+
+        /* Animations & Layout */
+        .section { display: none; max-width: 1050px; margin: 0 auto; }
+        .section.active { display: block; }
+        .section.active .stagger { animation: slideUpFade 0.6s cubic-bezier(0.2, 0.8, 0.2, 1) forwards; opacity: 0; transform: translateY(30px); }
+        .section.active .d-1 { animation-delay: 0.05s; } .section.active .d-2 { animation-delay: 0.15s; }
+        .section.active .d-3 { animation-delay: 0.25s; } .section.active .d-4 { animation-delay: 0.35s; }
+        @keyframes slideUpFade { to { opacity: 1; transform: translateY(0); } }
+
+        /* Glassmorphism Cards */
+        .card {
+            background: var(--card-bg); border-radius: 20px; padding: 45px; margin-bottom: 35px;
+            box-shadow: 0 10px 40px var(--shadow), inset 0 1px 0 var(--glass-shine);
+            border: 1px solid var(--card-border); backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px);
+            position: relative; overflow: hidden; transition: background 0.5s ease, border 0.5s ease, transform 0.4s ease, box-shadow 0.4s ease;
+        }
+        .card:hover { transform: translateY(-3px); box-shadow: 0 15px 50px var(--shadow-hover), inset 0 1px 0 var(--glass-shine); border-color: var(--secondary); }
+
+        .card::after {
+            content: ''; position: absolute; top: 0; left: -150%; width: 50%; height: 100%;
+            background: linear-gradient(to right, transparent, rgba(249, 168, 38, 0.2), transparent);
+            transform: skewX(-25deg); z-index: 2; pointer-events: none; transition: none;
+        }
+        .card:hover::after { animation: shimmer 1.2s forwards; }
+        @keyframes shimmer { 100% { left: 200%; } }
+
+        .glow-effect::before {
+            content: ""; position: absolute; top: 0; left: 0; width: 100%; height: 100%;
+            background: radial-gradient(600px circle at var(--mouse-x) var(--mouse-y), rgba(249, 168, 38, 0.15), transparent 40%);
+            z-index: 0; pointer-events: none; opacity: 0; transition: opacity 0.3s;
+        }
+        .glow-effect:hover::before { opacity: 1; }
+        .card > * { position: relative; z-index: 1; }
+
+        h2.section-title { 
+            background: var(--gradient-text); -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+            margin-bottom: 30px; font-size: 2.4rem; position: relative; display: inline-block; font-weight: 800; 
+        }
+        h2.section-title::after { content: ''; position: absolute; left: 0; bottom: -10px; width: 60px; height: 5px; background: var(--secondary); border-radius: 3px; transition: width 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275); }
+        .card:hover h2.section-title::after { width: 100%; background: linear-gradient(90deg, var(--secondary), transparent); }
+
+        h3 { color: var(--primary); margin: 35px 0 15px 0; font-size: 1.5rem; display: flex; align-items: center; gap: 12px; }
+        [data-theme="dark"] h3 { color: var(--secondary); }
+        p { line-height: 1.8; margin-bottom: 15px; color: var(--text-light); font-size: 1.05rem; }
+
+        /* Hexagonal Stats Cards */
+        .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 30px; margin-top: 40px; }
+        .stat-card {
+            background: linear-gradient(135deg, var(--primary) 0%, #3e2b22 100%); color: #fff; padding: 20px;
+            text-align: center; position: relative; overflow: hidden; box-shadow: 0 15px 35px var(--shadow);
+            transform-style: preserve-3d; cursor: pointer; transition: transform 0.2s, background 0.4s;
+            clip-path: polygon(50% 0%, 100% 25%, 100% 75%, 50% 100%, 0% 75%, 0% 25%);
+            height: 260px; display: flex; flex-direction: column; justify-content: center; align-items: center;
+        }
+        .stat-card::after {
+            content: ''; position: absolute; top: -50%; left: -50%; width: 200%; height: 200%;
+            background: linear-gradient(to bottom right, rgba(249,168,38,0.3) 0%, transparent 40%, transparent 100%);
+            transform: rotate(45deg); transition: transform 0.6s; pointer-events: none;
+        }
+        .stat-card:hover { background: linear-gradient(135deg, #4a3227 0%, #291c16 100%); }
+        .stat-card:hover::after { transform: rotate(45deg) translate(50%, 50%); }
+        .stat-card i { position: absolute; font-size: 8rem; opacity: 0.05; right: 10px; bottom: 10px; color: var(--secondary); transition: 0.5s; transform: translateZ(20px); }
+        .stat-card:hover i { transform: scale(1.1) translateZ(30px); opacity: 0.15; color: #fff; }
+        .stat-card h3 { color: var(--secondary); margin: 0 0 5px 0; font-size: 3.5rem; justify-content: center; font-weight: 700; transform: translateZ(40px); }
+        .stat-card p { color: rgba(255,255,255,0.9); margin: 0; font-size: 1.05rem; text-transform: uppercase; letter-spacing: 2px; transform: translateZ(30px); }
+
+        /* 3D Flip Cards */
+        .grid-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 30px; margin-bottom: 30px; }
+        .flip-card { background: transparent; height: 260px; perspective: 1000px; cursor: pointer; }
+        .flip-card-inner { position: relative; width: 100%; height: 100%; text-align: center; transition: transform 0.8s cubic-bezier(0.175, 0.885, 0.32, 1.275); transform-style: preserve-3d; }
+        .flip-card:hover .flip-card-inner { transform: rotateY(180deg); }
+        .flip-card-front, .flip-card-back {
+            position: absolute; width: 100%; height: 100%; backface-visibility: hidden; border-radius: 16px; padding: 30px;
+            display: flex; flex-direction: column; justify-content: center; box-shadow: 0 10px 30px var(--shadow); border: 1px solid var(--border);
+        }
+        .flip-card-front { background-color: var(--timeline-bg); color: var(--primary); align-items: center; border-bottom: 4px solid var(--secondary); }
+        .flip-card-back { background-color: var(--primary); color: white; transform: rotateY(180deg); text-align: left; align-items: flex-start; }
+        [data-theme="dark"] .flip-card-front { color: var(--white); }
+        .flip-card-front i { font-size: 3.5rem; color: var(--secondary); margin-bottom: 20px; transition: transform 0.4s ease; }
+        .flip-card:hover .flip-card-front i { transform: scale(1.15) rotate(10deg); }
+        .flip-card-front h4 { font-size: 1.4rem; font-family: 'Playfair Display'; }
+
+        .flip-card-back p, .flip-card-back ul { color: rgba(255,255,255,0.9); font-size: 0.95rem; margin: 0; line-height: 1.6;}
+
+        /* FIX applied here: Ensure text color is explicitly white for all flip-card-back headings */
+        .flip-card-back h4 { color: #ffffff !important; margin-bottom: 15px; font-size: 1.2rem; border-bottom: 1px solid rgba(255,255,255,0.3); padding-bottom: 10px; width: 100%;}
+
+        /* Regular Info Boxes */
+        .info-box {
+            background: var(--timeline-bg); padding: 30px; border-radius: 16px;
+            box-shadow: 0 8px 25px var(--shadow); transition: transform 0.3s ease, box-shadow 0.3s ease;
+            border: 1px solid var(--border); border-top: 4px solid var(--secondary);
+        }
+        .info-box:hover { transform: translateY(-8px); box-shadow: 0 15px 35px var(--shadow-hover); border-color: var(--secondary); }
+        .info-box h4 { color: var(--primary); margin-bottom: 12px; font-size: 1.2rem; display: flex; align-items: center; gap: 12px; }
+        [data-theme="dark"] .info-box h4 { color: var(--secondary); }
+        .info-box i { color: var(--secondary); font-size: 1.5rem; }
+
+        /* Data Tables (Interactive Hover Upgrade) */
+        .table-wrapper { border-radius: 12px; overflow: visible; box-shadow: 0 10px 30px var(--shadow); margin: 30px 0; border: 1px solid var(--border); }
+        table { width: 100%; border-collapse: collapse; background: var(--timeline-bg); border-radius: 12px; overflow: hidden;}
+        th, td { padding: 20px 25px; text-align: left; border-bottom: 1px solid var(--border); transition: background-color 0.3s, transform 0.3s, color 0.3s; }
+        th { background-color: var(--primary); color: var(--secondary); font-weight: 600; text-transform: uppercase; font-size: 0.9rem; letter-spacing: 1px; }
+
+        tr { transition: background-color 0.3s ease, transform 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275), box-shadow 0.3s ease; position: relative; }
+        tr:hover { transform: scale(1.01); box-shadow: 0 8px 20px rgba(249, 168, 38, 0.15); z-index: 2; border-radius: 8px; background-color: var(--card-bg) !important; }
+        tr:hover td { background-color: transparent; color: var(--secondary); cursor: crosshair; border-bottom-color: transparent;}
+        tr:last-child td { border-bottom: none; }
+        [data-theme="dark"] th { background-color: #000; }
+        [data-theme="dark"] tr:hover td { color: var(--secondary); }
+
+        /* Hex Journey Timeline */
+        .journey-timeline { position: relative; padding-left: 50px; margin: 40px 0; }
+        .journey-timeline::before {
+            content: ''; position: absolute; left: 10px; top: 0; bottom: 0; width: 4px;
+            background: linear-gradient(to bottom, var(--secondary), transparent); border-radius: 2px;
+        }
+        .journey-step {
+            position: relative; background: var(--timeline-bg); padding: 30px; border-radius: 16px;
+            border: 1px solid var(--border); margin-bottom: 25px; box-shadow: 0 8px 25px var(--shadow); transition: all 0.4s ease;
+        }
+        .journey-step::after {
+            content: ''; position: absolute; left: -53px; top: 30px; width: 26px; height: 26px;
+            background: var(--primary); 
+            clip-path: polygon(50% 0%, 100% 25%, 100% 75%, 50% 100%, 0% 75%, 0% 25%);
+            transition: all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            box-shadow: inset 0 0 0 4px var(--secondary);
+        }
+        .journey-step:hover { transform: translateX(15px) scale(1.02); border-color: var(--secondary); box-shadow: 0 15px 35px var(--shadow-hover); }
+        .journey-step:hover::after { background: var(--secondary); transform: scale(1.6) rotate(30deg); box-shadow: none; }
+        .journey-step h4 { color: var(--primary); font-size: 1.3rem; margin-bottom: 10px; }
+        [data-theme="dark"] .journey-step h4 { color: var(--secondary); }
+
+        /* Hex Accordions */
+        .accordion {
+            background-color: var(--timeline-bg); color: var(--text-dark); cursor: pointer; padding: 25px; width: 100%;
+            border: 1px solid var(--border); text-align: left; font-size: 1.15rem; font-weight: 600; transition: 0.3s;
+            border-radius: 12px; margin-top: 15px; display: flex; justify-content: space-between; align-items: center;
+            box-shadow: 0 5px 15px var(--shadow);
+        }
+        .accordion:hover, .accordion.active { border-color: var(--secondary); box-shadow: 0 10px 25px var(--shadow-hover); transform: translateY(-2px); }
+        .accordion i { 
+            color: var(--primary); font-size: 1.2rem; transition: transform 0.5s cubic-bezier(0.68, -0.55, 0.265, 1.55);
+            background: var(--accent); width: 35px; height: 35px; display: flex; align-items: center; justify-content: center;
+            clip-path: polygon(50% 0%, 100% 25%, 100% 75%, 50% 100%, 0% 75%, 0% 25%);
+        }
+        [data-theme="dark"] .accordion i { background: #000; color: var(--secondary); }
+        .accordion.active i { transform: rotate(180deg); background: var(--secondary); color: #fff; }
+        .panel {
+            padding: 0 30px; background-color: var(--timeline-bg); max-height: 0; overflow: hidden;
+            transition: max-height 0.5s cubic-bezier(0.1, 0.8, 0.3, 1); border-left: 4px solid var(--secondary); border-radius: 0 0 12px 12px;
+            margin-top: -10px; position: relative; z-index: -1; border-right: 1px solid var(--border); border-bottom: 1px solid var(--border);
+        }
+        .panel p { padding: 30px 0; margin: 0; color: var(--text-light); }
+
+        /* Chart Containers */
+        .chart-container {
+            background: var(--timeline-bg); padding: 25px; border-radius: 20px; box-shadow: 0 10px 30px var(--shadow);
+            border: 1px solid var(--border); height: 420px; width: 100%; margin: 30px 0; position: relative;
+        }
+
+        /* Loading Overlay */
+        #loader {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: var(--primary); z-index: 99999;
+            display: flex; flex-direction: column; align-items: center; justify-content: center;
+            transition: opacity 0.8s ease, visibility 0.8s ease; color: var(--secondary);
+        }
+        .hex-loader { font-size: 5rem; animation: pulseHex 2s infinite ease-in-out; margin-bottom: 20px; }
+        #loader h2 { font-family: 'Playfair Display'; letter-spacing: 3px; color: #fff; }
+
+    </style>
+</head>
+<body>
+
+    <!-- Custom Beehive Cursor -->
+    <div class="cursor-dot" id="cursor-dot"></div>
+    <div class="cursor-outline" id="cursor-outline"></div>
+
+    <!-- Ambient Golden Orbs -->
+    <div class="ambient-orb orb-1"></div>
+    <div class="ambient-orb orb-2"></div>
+
+    <!-- Initial Loader -->
+    <div id="loader">
+        <i class="fa-solid fa-hexagon-nodes hex-loader"></i>
+        <h2>INITIALISING THE HIVE</h2>
+    </div>
+
+    <!-- Interactive Honeycomb Canvas -->
+    <canvas id="honeycomb-canvas"></canvas>
+
+    <!-- Sidebar -->
+    <div class="sidebar">
+        <div class="sidebar-header glow-effect magnetic">
+            <h2><i class="fa-solid fa-hexagon-nodes"></i> HIVE</h2>
+            <p>Interactive Business Plan</p>
+        </div>
+        <div class="nav-menu">
+            <div class="nav-category">
+                <div class="nav-category-title">The Vision</div>
+                <div class="nav-item magnetic active" data-target="sec-exec"><i class="fa-solid fa-rocket"></i> Executive Summary</div>
+                <div class="nav-item magnetic" data-target="sec-company"><i class="fa-solid fa-building"></i> Company Overview</div>
+                <div class="nav-item magnetic" data-target="sec-project"><i class="fa-solid fa-diagram-project"></i> Project Overview</div>
+                <div class="nav-item magnetic" data-target="sec-problem"><i class="fa-solid fa-triangle-exclamation"></i> Problem & Need</div>
+            </div>
+            <div class="nav-category">
+                <div class="nav-category-title">Market & Strategy</div>
+                <div class="nav-item magnetic" data-target="sec-services"><i class="fa-solid fa-cubes"></i> Products & Services</div>
+                <div class="nav-item magnetic" data-target="sec-market"><i class="fa-solid fa-chart-pie"></i> Market Analysis</div>
+                <div class="nav-item magnetic" data-target="sec-customers"><i class="fa-solid fa-users"></i> Target Customers</div>
+                <div class="nav-item magnetic" data-target="sec-competitors"><i class="fa-solid fa-chess-knight"></i> Competition (SWOT)</div>
+                <div class="nav-item magnetic" data-target="sec-marketing"><i class="fa-solid fa-bullhorn"></i> Marketing Strategy</div>
+                <div class="nav-item magnetic" data-target="sec-growth"><i class="fa-solid fa-seedling"></i> Growth Potential</div>
+            </div>
+            <div class="nav-category">
+                <div class="nav-category-title">Operations & Finance</div>
+                <div class="nav-item magnetic" data-target="sec-ops"><i class="fa-solid fa-route"></i> Operations Plan</div>
+                <div class="nav-item magnetic" data-target="sec-team"><i class="fa-solid fa-people-group"></i> Management & Team</div>
+                <div class="nav-item magnetic" data-target="sec-impact"><i class="fa-solid fa-globe"></i> Economic Impact</div>
+                <div class="nav-item magnetic" data-target="sec-risks"><i class="fa-solid fa-shield-halved"></i> Risk Analysis</div>
+                <div class="nav-item magnetic" data-target="sec-business-model"><i class="fa-solid fa-hand-holding-dollar"></i> Business Model</div>
+                <div class="nav-item magnetic" data-target="sec-funds"><i class="fa-solid fa-vault"></i> Use of Funds</div>
+                <div class="nav-item magnetic" data-target="sec-financial"><i class="fa-solid fa-file-invoice-dollar"></i> Financial Plan</div>
+                <div class="nav-item magnetic" data-target="sec-conclusion"><i class="fa-solid fa-flag-checkered"></i> Conclusion</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Main Content -->
+    <div class="main-content">
+        <div class="topbar">
+            <h1 id="topbar-title"><i class="fa-solid fa-rocket" style="color: var(--secondary);"></i> Executive Summary</h1>
+            <button class="theme-toggle magnetic" id="theme-btn" title="Toggle Theme">
+                <i class="fa-solid fa-moon"></i>
+            </button>
+            <div id="scroll-progress"></div>
+        </div>
+
+        <div class="content-area" id="content-scroll">
+
+            <!-- Sec 1: Exec Summary -->
+            <div id="sec-exec" class="section active">
+                <div class="card glow-effect stagger d-1">
+                    <h2 class="section-title">Executive Summary</h2>
+                    <p>Hive Services srl is developing an <strong>Innovation Cluster for Digital Health Technologies</strong>, a specialised innovation cluster designed to structure, coordinate, and accelerate the digital health ecosystem in Luxembourg and across Europe.</p>
+                    <p>The cluster operates as a neutral coordination platform bringing together companies, healthcare actors, researchers, public authorities, investors, and support organisations to facilitate the development, validation, market access, and scaling of digital health solutions.</p>
+
+                    <h3 class="stagger d-2"><i class="fa-solid fa-circle-exclamation"></i> The Problem</h3>
+                    <p class="stagger d-2">The cluster addresses a major structural problem in the European digital health market: <strong>fragmentation</strong>. Innovators currently face inconsistent terminology, divergent national regulatory requirements, different reimbursement pathways, and limited interoperability between systems.</p>
+
+                    <h3 class="stagger d-3"><i class="fa-solid fa-lightbulb"></i> The Solution</h3>
+                    <p class="stagger d-3">Hive's model reduces this fragmentation by introducing common readiness frameworks, shared language, coordinated expert support, and ecosystem-wide matchmaking. It is organised at the <strong>HEAL Campus in Esch-sur-Alzette</strong>.</p>
+
+                    <div class="grid-3 stagger d-4">
+                        <div class="stat-card tilt-card">
+                            <i class="fa-solid fa-building"></i><h3 class="counter" data-target="200">0</h3><p>Target Companies</p>
+                        </div>
+                        <div class="stat-card tilt-card">
+                            <i class="fa-solid fa-microchip"></i><h3 class="counter" data-target="90">0</h3><p>Target SMEs</p>
+                        </div>
+                        <div class="stat-card tilt-card">
+                            <i class="fa-solid fa-calendar-check"></i><h3 class="counter" data-target="5">0</h3><p>Year Plan</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Sec 2: Company Overview -->
+            <div id="sec-company" class="section">
+                <div class="card glow-effect stagger d-1">
+                    <h2 class="section-title">Company Overview</h2>
+                    <p>Hive Services srl is the operational entity managing the cluster. The cluster is established under a Société à Impact Sociétal (SIS) logic to reflect its general-interest mission, while the operational manager, Hive Services, is incorporated as a SARL (with possible future transformation into an SA).</p>
+                    <p>The company's capital is intended to remain open to strategic investors active in the sector, subject to approval by existing shareholders. Hive is positioned as a mission-driven operator seeking to create long-term public and economic value.</p>
+
+                    <div class="table-wrapper stagger d-2">
+                        <table>
+                            <tr><th>Field</th><th>Details</th></tr>
+                            <tr><td><strong>Company Name</strong></td><td><i class="fa-solid fa-building" style="color:var(--secondary); margin-right:8px;"></i> Hive Services srl</td></tr>
+                            <tr><td><strong>Project Title</strong></td><td><i class="fa-solid fa-laptop-medical" style="color:var(--secondary); margin-right:8px;"></i> Innovation Cluster for Digital Health Technologies</td></tr>
+                            <tr><td><strong>Location</strong></td><td><i class="fa-solid fa-location-dot" style="color:var(--secondary); margin-right:8px;"></i> HEAL Campus, Esch-sur-Alzette, Luxembourg</td></tr>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Sec 3: Project Overview -->
+            <div id="sec-project" class="section">
+                <div class="card glow-effect stagger d-1">
+                    <h2 class="section-title">Project Overview & Investments</h2>
+                    <p>The Innovation Cluster is designed as a coordination and structuring platform for stakeholders in the digital health innovation ecosystem. Its core mission is to align companies, healthcare providers, researchers, public institutions, investors, and support bodies around a shared framework.</p>
+                    <p>The cluster's strategic purpose is to reduce fragmentation in the innovation pathway and improve the conditions for successful market deployment.</p>
+
+                    <h3 class="stagger d-2" style="margin-top:40px;"><i class="fa-solid fa-coins"></i> Planned Investments</h3>
+                    <p class="stagger d-2">The Technical testing platform and hybrid learning rooms are supporting infrastructure which includes immersive meeting and learning rooms, test lab spaces, and technical platforms for interoperability.</p>
+
+                    <div class="table-wrapper stagger d-3">
+                        <table>
+                            <tr><th>Acquisition Category</th><th>Unit Cost (EUR)</th><th>Total (EUR)</th></tr>
+                            <tr><td>10 Computers and laptops</td><td>1,250.00</td><td>12,500.00</td></tr>
+                            <tr><td>AI-driven mapping platform</td><td>50,000.00</td><td>50,000.00</td></tr>
+                            <tr><td>Hybrid Learning Room</td><td>250,000.00</td><td>250,000.00</td></tr>
+                            <tr><td>Technical testing platform</td><td>PM</td><td>PM</td></tr>
+                            <tr style="background: rgba(249,168,38,0.15);"><td colspan="2" style="text-align: right;"><strong>Total Investments:</strong></td><td><strong style="color:var(--secondary); font-size:1.1rem;">312,500.00</strong></td></tr>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Sec 4: Problem & Need -->
+            <div id="sec-problem" class="section">
+                <div class="card glow-effect stagger d-1">
+                    <h2 class="section-title">Problem & Market Need</h2>
+                    <p>The project responds to a major structural challenge in the European digital health sector: the absence of a sufficiently common language, harmonised readiness frameworks, and coordinated pathways across regulatory, reimbursement, clinical, technical, and operational dimensions.</p>
+
+                    <div class="flip-card stagger d-2" style="margin: 30px 0; height: 280px;">
+                        <div class="flip-card-inner">
+                            <div class="flip-card-front">
+                                <i class="fa-solid fa-link-slash"></i>
+                                <h4>The Fragmentation Trap</h4>
+                                <p style="margin-top:10px; font-size:0.9rem;">Hover to reveal the impact</p>
+                            </div>
+                            <div class="flip-card-back">
+                                <h4><i class="fa-solid fa-circle-exclamation"></i> Impact of Silos</h4>
+                                <p>Market entry depends on technology maturity, clinical validation, societal adoption, secure digital integration, institutional trust, and reimbursement feasibility.</p>
+                                <p style="margin-top:10px;">Because these are assessed in silos, projects are harder to compare, de-risk, and finance, creating massive uncertainty for founders, investors, and public decision-makers.</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Sec 5: Products & Services -->
+            <div id="sec-services" class="section">
+                <div class="card glow-effect stagger d-1">
+                    <h2 class="section-title">Products & Core Services</h2>
+                    <p>The cluster is not positioned as a manufacturer of products. Its services are ecosystem services, infrastructure, coordination mechanisms, and readiness-support tools designed to help members move more effectively through the innovation pathway.</p>
+
+                    <div class="grid-2 stagger d-2">
+                        <div class="info-box glow-effect"><i class="fa-solid fa-network-wired" style="margin-bottom:15px; display:inline-block;"></i><h4>1. Cluster Coordination</h4><p>Coordinating innovators, researchers, healthcare actors, and investors to prevent isolated innovation efforts.</p></div>
+                        <div class="info-box glow-effect"><i class="fa-solid fa-ruler-combined" style="margin-bottom:15px; display:inline-block;"></i><h4>2. Readiness Standardisation</h4><p>Operationalisation of Technology (TRL), Societal (SRL), Reimbursement (HRRL), and Digital (DRL) readiness levels.</p></div>
+                        <div class="info-box glow-effect"><i class="fa-solid fa-magnifying-glass-chart" style="margin-bottom:15px; display:inline-block;"></i><h4>3. Deep-Dive Sessions</h4><p>Helping members identify the relevant development gates for a given innovation.</p></div>
+                        <div class="info-box glow-effect"><i class="fa-solid fa-file-signature" style="margin-bottom:15px; display:inline-block;"></i><h4>4. Structured Audits</h4><p>Assessing projects against regulatory, societal, and clinical benchmarks to support credibility.</p></div>
+                        <div class="info-box glow-effect"><i class="fa-solid fa-sack-dollar" style="margin-bottom:15px; display:inline-block;"></i><h4>5. Funding Support</h4><p>Supporting members in preparing collaborative submissions for European and national calls.</p></div>
+                        <div class="info-box glow-effect"><i class="fa-solid fa-microchip" style="margin-bottom:15px; display:inline-block;"></i><h4>6. Technical & AI Platforms</h4><p>Interoperability testing platform and AI-powered network intelligence mapping.</p></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Sec 7: Market Analysis -->
+            <div id="sec-market" class="section">
+                <div class="card glow-effect stagger d-1">
+                    <h2 class="section-title">Market Analysis</h2>
+                    <p>The cluster targets the Digital Health Technologies sector, with a specific focus on digital medical devices and data-driven health solutions. The European Digital Health Technology sector is valued at approximately <strong>EUR 96 billion</strong>, predominantly composed of SMEs.</p>
+
+                    <div class="table-wrapper stagger d-2">
+                        <table>
+                            <tr><th>Dimension</th><th>Summary</th></tr>
+                            <tr><td><i class="fa-solid fa-microscope" style="color:var(--secondary); margin-right:8px;"></i> <strong>Sector Focus</strong></td><td>Digital medical devices and data-driven health solutions</td></tr>
+                            <tr><td><i class="fa-solid fa-earth-europe" style="color:var(--secondary); margin-right:8px;"></i> <strong>Geographic Scope</strong></td><td>Luxembourg, France, Belgium, Germany, and wider EU</td></tr>
+                            <tr><td><i class="fa-solid fa-bullseye" style="color:var(--secondary); margin-right:8px;"></i> <strong>Market Need</strong></td><td>Cross-border market access, readiness alignment, standardisation, interoperability</td></tr>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Sec 8: Target Customers -->
+            <div id="sec-customers" class="section">
+                <div class="card glow-effect stagger d-1">
+                    <h2 class="section-title">Target Customers & Ecosystem</h2>
+                    <p>This multi-sided ecosystem model is central to Hive's value proposition. The more diverse and active the network, the more valuable the cluster becomes.</p>
+
+                    <div class="grid-3 stagger d-2">
+                        <div class="flip-card"><div class="flip-card-inner">
+                            <div class="flip-card-front"><i class="fa-solid fa-rocket"></i><h4>Startups & SMEs</h4></div>
+                            <div class="flip-card-back"><h4>Startups & SMEs</h4><p>Market access guidance, readiness assessment, expert matchmaking, funding support.</p></div>
+                        </div></div>
+                        <div class="flip-card"><div class="flip-card-inner">
+                            <div class="flip-card-front"><i class="fa-solid fa-city"></i><h4>Corporates</h4></div>
+                            <div class="flip-card-back"><h4>Corporates</h4><p>Strategic ecosystem access, innovation scouting, partnerships, validation support.</p></div>
+                        </div></div>
+                        <div class="flip-card"><div class="flip-card-inner">
+                            <div class="flip-card-front"><i class="fa-solid fa-flask"></i><h4>Research Orgs</h4></div>
+                            <div class="flip-card-back"><h4>Research Orgs</h4><p>Translation of research into market-ready pathways.</p></div>
+                        </div></div>
+                    </div>
+
+                    <div class="table-wrapper stagger d-3" style="margin-top:20px;">
+                        <table>
+                            <tr><td><i class="fa-solid fa-user-doctor" style="color:var(--secondary); margin-right:8px;"></i> <strong>Healthcare Actors</strong></td><td>Structured engagement with innovators and validation environments.</td></tr>
+                            <tr><td><i class="fa-solid fa-hand-holding-dollar" style="color:var(--secondary); margin-right:8px;"></i> <strong>Investors</strong></td><td>Improved transparency, reduced information asymmetry, maturity assessment.</td></tr>
+                            <tr><td><i class="fa-solid fa-landmark" style="color:var(--secondary); margin-right:8px;"></i> <strong>Public Bodies</strong></td><td>Better visibility on innovation maturity, policy alignment.</td></tr>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Sec 9: SWOT -->
+            <div id="sec-competitors" class="section">
+                <div class="card glow-effect stagger d-1">
+                    <h2 class="section-title">Competitive Landscape & SWOT</h2>
+                    <p>There are no direct competitors operating with the exact same model in this specific niche. Hive distinguishes itself by combining sector-specific focus, pan-European ambition, and hands-on operational execution. Similar clusters exist (Medical Valley, MEDVIA, Medicen) but are complementary rather than directly competing.</p>
+
+                    <h3 class="stagger d-2" style="margin-top:35px;"><i class="fa-solid fa-chart-pie"></i> Strategic SWOT</h3>
+                    <div class="grid-2 stagger d-3" style="margin-top:20px;">
+                        <div class="flip-card" style="height: 280px;">
+                            <div class="flip-card-inner">
+                                <div class="flip-card-front" style="border-top-color: #4CAF50;"><i class="fa-solid fa-dumbbell" style="color: #4CAF50;"></i><h4 style="color: #4CAF50;">Strengths</h4></div>
+                                <div class="flip-card-back" style="background: #4CAF50;"><h4>Strengths</h4><ul><li>Highly specialised digital health focus</li><li>Strong positioning around readiness</li><li>Pan-European narrative from Luxembourg</li><li>Ecosystem & specialist services combo</li></ul></div>
+                            </div>
+                        </div>
+
+                        <div class="flip-card" style="height: 280px;">
+                            <div class="flip-card-inner">
+                                <div class="flip-card-front" style="border-top-color: #FF9800;"><i class="fa-solid fa-link-slash" style="color: #FF9800;"></i><h4 style="color: #FF9800;">Weaknesses</h4></div>
+                                <div class="flip-card-back" style="background: #FF9800;"><h4>Weaknesses</h4><ul><li>Reliance on State aid in early years</li><li>Limited immediate scalability of services</li><li>Dependence on ecosystem engagement</li><li>Complex multi-stakeholder coordination</li></ul></div>
+                            </div>
+                        </div>
+
+                        <div class="flip-card" style="height: 280px;">
+                            <div class="flip-card-inner">
+                                <div class="flip-card-front" style="border-top-color: #2196F3;"><i class="fa-solid fa-door-open" style="color: #2196F3;"></i><h4 style="color: #2196F3;">Opportunities</h4></div>
+                                <div class="flip-card-back" style="background: #2196F3;"><h4>Opportunities</h4><ul><li>Growing EUR 96B digital health market</li><li>Need for cross-border navigation</li><li>Demand for trusted evaluation frameworks</li><li>Luxembourg's digital infrastructure</li></ul></div>
+                            </div>
+                        </div>
+
+                        <div class="flip-card" style="height: 280px;">
+                            <div class="flip-card-inner">
+                                <div class="flip-card-front" style="border-top-color: #F44336;"><i class="fa-solid fa-bolt" style="color: #F44336;"></i><h4 style="color: #F44336;">Threats</h4></div>
+                                <div class="flip-card-back" style="background: #F44336;"><h4>Threats</h4><ul><li>Slow member acquisition</li><li>Competitive reaction from existing clusters</li><li>Regulatory complexity slows delivery</li><li>Revenue ramp lags behind cost base</li></ul></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Sec 10: Marketing -->
+            <div id="sec-marketing" class="section">
+                <div class="card glow-effect stagger d-1">
+                    <h2 class="section-title">Marketing Strategy</h2>
+                    <p>Hive's commercial and ecosystem growth strategy relies on four interactive pillars:</p>
+                    <div class="grid-2 stagger d-2">
+                        <div class="info-box glow-effect"><h4><i class="fa-solid fa-share-nodes"></i> 1. Network-Led Growth</h4><p>Using existing ecosystem relationships, partners, and stakeholders to attract members.</p></div>
+                        <div class="info-box glow-effect"><h4><i class="fa-solid fa-calendar-day"></i> 2. Event-Driven Visibility</h4><p>Networking events, collaborative deep-dive sessions, working groups, and fair participation.</p></div>
+                        <div class="info-box glow-effect"><h4><i class="fa-solid fa-brain"></i> 3. Thought Leadership</h4><p>Building authority by structuring common readiness levels across European digital health.</p></div>
+                        <div class="info-box glow-effect"><h4><i class="fa-solid fa-arrow-right-arrow-left"></i> 4. Service-Led Conversion</h4><p>Converting members into users of specialised audits and support missions.</p></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Sec 13: Growth Potential -->
+            <div id="sec-growth" class="section">
+                <div class="card glow-effect stagger d-1">
+                    <h2 class="section-title">Growth Potential</h2>
+                    <p>The strategic logic is that digital health innovation is increasingly dependent on multi-stakeholder coordination, data interoperability, and reimbursement viability. Growth potential lies in:</p>
+                    <div class="info-box glow-effect stagger d-2" style="margin-top: 25px; padding-left:40px;">
+                        <ul style="margin:0; padding-left: 20px; line-height: 1.9; font-size: 1.05rem;">
+                            <li>Scaling membership across a broad European ecosystem</li>
+                            <li>Expanding specialised services</li>
+                            <li>Becoming a recognised reference point for readiness methodologies</li>
+                            <li>Attracting international innovators and investors to Luxembourg</li>
+                            <li>Creating a defensible position as a trusted pan-European digital health gateway</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Sec 11: Ops -->
+            <div id="sec-ops" class="section">
+                <div class="card glow-effect stagger d-1">
+                    <h2 class="section-title">Operations & Implementation</h2>
+                    <p>The cluster operates from the HEAL Campus. The decision-making model separates daily operations (General Manager) from long-term direction (Strategic Board 3-4 times/year and an Advisory Committee).</p>
+
+                    <h3 class="stagger d-2" style="margin-top:35px;"><i class="fa-solid fa-route"></i> Five-Year Implementation Journey</h3>
+                    <div class="journey-timeline stagger d-3">
+                        <div class="journey-step glow-effect">
+                            <h4>Phase 1: Structuring & Launch (Years 1-2)</h4>
+                            <p>Governance, membership acquisition, visibility, initial services, and first readiness-level frameworks. Outcomes: Initial member base, platform positioning.</p>
+                        </div>
+                        <div class="journey-step glow-effect">
+                            <h4>Phase 2: Consolidation & Expansion (Years 2-4)</h4>
+                            <p>Increase collaborative activity, accelerate market access support, develop living labs, and strengthen access to funding.</p>
+                        </div>
+                        <div class="journey-step glow-effect">
+                            <h4>Phase 3: Sustainability & Maturity (Years 4-5)</h4>
+                            <p>Reach a sustainable operating position, strengthen specialised service revenues, and reinforce role as European gateway.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Sec 12: Team -->
+            <div id="sec-team" class="section">
+                <div class="card glow-effect stagger d-1">
+                    <h2 class="section-title">Management & Team</h2>
+                    <p>The cluster is animated by a lean, highly qualified core team responsible for executive management, connecting services, consulting operations, and ecosystem communication.</p>
+                    <div class="info-box glow-effect stagger d-2" style="margin-top: 25px;">
+                        <h4><i class="fa-solid fa-users-viewfinder"></i> External Expert Network</h4>
+                        <p style="margin:0;">Complex requirements to develop the framework and common language for Digital Health Technologies will be handled through an external expert network. Specialists such as <strong>Prof. Mondher Toumi</strong> and <strong>Prof. Jochen Klucken</strong> are examples of experts who will be engaged for projects requiring advanced expertise.</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Sec 16: Economic Impact -->
+            <div id="sec-impact" class="section">
+                <div class="card glow-effect stagger d-1">
+                    <h2 class="section-title">Economic Impact & Public Value</h2>
+                    <p>Hive is expected to have a substantial impact on Luxembourg by positioning the country as a central European gateway for health innovation. The expected public value includes:</p>
+
+                    <div class="grid-2 stagger d-2" style="margin-top:30px;">
+                        <div class="info-box glow-effect" style="text-align: center;">
+                            <i class="fa-solid fa-magnet fa-beat-fade" style="font-size:2.5rem; margin-bottom:15px; --fa-beat-fade-opacity: 0.6; --fa-beat-fade-scale: 1.1;"></i><br>
+                            <h4 style="justify-content: center; margin:0;">Attraction</h4><p style="margin:0;">International Digital Health companies and startups.</p>
+                        </div>
+                        <div class="info-box glow-effect" style="text-align: center;">
+                            <i class="fa-solid fa-user-plus fa-beat-fade" style="font-size:2.5rem; margin-bottom:15px; --fa-beat-fade-opacity: 0.6; --fa-beat-fade-scale: 1.1; animation-delay: 0.2s;"></i><br>
+                            <h4 style="justify-content: center; margin:0;">Talent</h4><p style="margin:0;">Creation of high-value specialised jobs.</p>
+                        </div>
+                        <div class="info-box glow-effect" style="text-align: center;">
+                            <i class="fa-solid fa-building-flag fa-beat-fade" style="font-size:2.5rem; margin-bottom:15px; --fa-beat-fade-opacity: 0.6; --fa-beat-fade-scale: 1.1; animation-delay: 0.4s;"></i><br>
+                            <h4 style="justify-content: center; margin:0;">Innovation</h4><p style="margin:0;">Support for domestic entrepreneurship.</p>
+                        </div>
+                        <div class="info-box glow-effect" style="text-align: center;">
+                            <i class="fa-solid fa-network-wired fa-beat-fade" style="font-size:2.5rem; margin-bottom:15px; --fa-beat-fade-opacity: 0.6; --fa-beat-fade-scale: 1.1; animation-delay: 0.6s;"></i><br>
+                            <h4 style="justify-content: center; margin:0;">Infrastructure</h4><p style="margin:0;">Stronger use of national life science assets.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Sec 17: Risks -->
+            <div id="sec-risks" class="section">
+                <div class="card glow-effect stagger d-1">
+                    <h2 class="section-title">Risk Analysis & Mitigation</h2>
+                    <p>Click on any risk below to reveal our structured mitigation strategy.</p>
+
+                    <div class="stagger d-2">
+                        <button class="accordion">Member Acquisition Risk <i class="fa-solid fa-chevron-down"></i></button>
+                        <div class="panel"><p><strong>Risk:</strong> The model depends on building a critical member base.<br><br><strong>Mitigation:</strong> Phased growth, accessible pricing, strong ecosystem partnerships, and differentiated specialist positioning.</p></div>
+
+                        <button class="accordion">Revenue Ramp-Up Risk <i class="fa-solid fa-chevron-down"></i></button>
+                        <div class="panel"><p><strong>Risk:</strong> Commercial services may take longer than expected to scale.<br><br><strong>Mitigation:</strong> Keep lean core operations, separate subsidised and commercial activity, and build high-value expert offerings gradually.</p></div>
+
+                        <button class="accordion">Execution Complexity <i class="fa-solid fa-chevron-down"></i></button>
+                        <div class="panel"><p><strong>Risk:</strong> Spans governance, physical infrastructure, expert networks, standards work, and market access.<br><br><strong>Mitigation:</strong> Lean management structure, project-based use of external experts, phased implementation.</p></div>
+
+                        <button class="accordion">State Aid Compliance Risk <i class="fa-solid fa-chevron-down"></i></button>
+                        <div class="panel"><p><strong>Risk:</strong> Mixing subsidised and commercial services requires careful separation.<br><br><strong>Mitigation:</strong> Explicit distinction between animation activities and commercial expert support, with market-based pricing for specialised services.</p></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Sec 6: Business Model -->
+            <div id="sec-business-model" class="section">
+                <div class="card glow-effect stagger d-1">
+                    <h2 class="section-title">Business & Revenue Model</h2>
+                    <p>Based on a strict separation between subsidised cluster animation (State aid) and unsubsidised commercial expert support services. State aid is intended only for identifying common needs and coordination. All other commercial services are billed separately at market rates.</p>
+
+                    <div class="grid-2 stagger d-2">
+                        <div class="info-box glow-effect tilt-card">
+                            <h4><i class="fa-solid fa-id-card"></i> 1. Membership Fees</h4>
+                            <ul style="margin-bottom:0; font-size:0.95rem; padding-left:20px;">
+                                <li>Individual: €240 / yr</li>
+                                <li>Small Org: €720 / yr</li>
+                                <li>Medium Org: €1,200 / yr</li>
+                                <li>Large Org: €1,920 / yr</li>
+                            </ul>
+                        </div>
+                        <div class="info-box glow-effect tilt-card">
+                            <h4><i class="fa-solid fa-user-shield"></i> 2. Specialised Support</h4>
+                            <p style="margin:0; font-size:0.95rem;">Certification screening, deep dives, structured audits, direct-to-consumer operations, expert diagnostic missions.</p>
+                        </div>
+                        <div class="info-box glow-effect tilt-card" style="grid-column: span 2;">
+                            <h4><i class="fa-solid fa-handshake"></i> 3. Referral Services</h4>
+                            <p style="margin:0; font-size:0.95rem;">Connecting members with trusted providers for legal, IT/Cloud, capital raise, tax, and clinical validation. Reinforces practical value while creating a commercial income stream.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Sec 14: Use of Funds -->
+            <div id="sec-funds" class="section">
+                <div class="card glow-effect stagger d-1">
+                    <h2 class="section-title">Use of Funds</h2>
+                    <p>The project combines operational aid, investments in enabling infrastructure, and working-capital support over the 5-year operating period.</p>
+
+                    <div class="grid-2 stagger d-2" style="margin-top:30px;">
+                        <div class="table-wrapper">
+                            <table>
+                                <tr><th>Funding Source</th><th>Amount (EUR)</th></tr>
+                                <tr><td>Equity</td><td>12,000</td></tr>
+                                <tr><td>State aid</td><td>3,378,663</td></tr>
+                                <tr><td>Shareholder loan</td><td>420,000</td></tr>
+                                <tr><td>Memberships & Services</td><td>5,398,076</td></tr>
+                                <tr style="background: rgba(249,168,38,0.15);"><td style="color:var(--primary);"><strong>Total</strong></td><td><strong style="color:var(--secondary); font-size: 1.1rem;">9,208,739</strong></td></tr>
+                            </table>
+                        </div>
+                        <div class="chart-container glow-effect tilt-card" style="height: auto; min-height:300px; padding-bottom: 40px;">
+                            <canvas id="fundsChart"></canvas>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Sec 15: Financial Plan -->
+            <div id="sec-financial" class="section">
+                <div class="card glow-effect stagger d-1">
+                    <h2 class="section-title">Financial Plan</h2>
+
+                    <h3 class="stagger d-2"><i class="fa-solid fa-chart-pie"></i> Cost Structure (5 Years)</h3>
+                    <div class="table-wrapper stagger d-3">
+                        <table>
+                            <tr><th>Cost Item</th><th>Amount (EUR)</th></tr>
+                            <tr><td>Total personnel costs</td><td>4,289,438.00</td></tr>
+                            <tr><td>Social security contributions</td><td>857,887.59</td></tr>
+                            <tr><td>Overheads</td><td>1,286,831.39</td></tr>
+                            <tr><td>OPEX</td><td>2,567,350.00</td></tr>
+                            <tr style="background: rgba(249,168,38,0.15);"><td style="color:var(--primary);"><strong>Total Costs</strong></td><td><strong style="color:var(--secondary); font-size: 1.1rem;">9,001,506.93</strong></td></tr>
+                        </table>
+                    </div>
+
+                    <h3 class="stagger d-4" style="margin-top: 40px;"><i class="fa-solid fa-money-bill-trend-up"></i> Cash Flow Considerations</h3>
+                    <p class="stagger d-4">In initial years, cash inflows are supported primarily by State aid. Over time, revenue from memberships and specialised services increases, reducing dependence on public support.</p>
+
+                    <div class="table-wrapper stagger d-4">
+                        <table>
+                            <tr><th>Year</th><th>Cash Inflows (EUR)</th><th>Cash Outflows (EUR)</th><th>Closing Balance (EUR)</th></tr>
+                            <tr><td>2025</td><td>423,001</td><td>357,982</td><td>74,019</td></tr>
+                            <tr><td>2026</td><td>1,655,433</td><td>1,195,379</td><td>460,054</td></tr>
+                            <tr><td>2027</td><td>1,911,117</td><td>1,455,650</td><td>455,467</td></tr>
+                            <tr><td>2028</td><td>2,672,644</td><td>2,003,738</td><td>668,861</td></tr>
+                            <tr><td>2029</td><td>4,363,779</td><td>2,644,850</td><td>1,718,929</td></tr>
+                        </table>
+                    </div>
+
+                    <div class="chart-container glow-effect stagger d-4" style="margin-top: 30px;">
+                        <canvas id="cashFlowChart"></canvas>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Sec 18: Conclusion (Dedicated Tab) -->
+            <div id="sec-conclusion" class="section">
+                <div class="card glow-effect stagger d-1">
+                    <h2 class="section-title">Final Conclusion</h2>
+                    <p>Hive Services srl's Innovation Cluster Digital Health is a strategically relevant and differentiated initiative aimed at addressing one of the core bottlenecks in the European digital health sector: unclear standardisation across technology, regulation, reimbursement, data, and deployment pathways.</p>
+                    <div class="info-box glow-effect stagger d-2" style="margin-top: 30px; border-top: 4px solid var(--secondary);">
+                        <p style="margin:0; font-size: 1.15rem; font-style: italic; color: var(--primary);">"From Luxembourg, Hive proposes to build a specialised and internationally connected platform that improves coordination, reduces uncertainty, supports readiness-based project assessment, and accelerates market access for digital health innovators."</p>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+    <script>
+        // --- 1. Custom Beehive Cursor & Trail ---
+        const cursorDot = document.getElementById('cursor-dot');
+        const cursorOutline = document.getElementById('cursor-outline');
+
+        window.addEventListener('mousemove', (e) => {
+            const posX = e.clientX; const posY = e.clientY;
+            cursorDot.style.left = `${posX}px`; cursorDot.style.top = `${posY}px`;
+            cursorOutline.animate({ left: `${posX}px`, top: `${posY}px` }, { duration: 400, fill: "forwards" });
+
+            // Generate fading "Bee Trail" hexagons occasionally
+            if (Math.random() > 0.85) { 
+                const trail = document.createElement('div');
+                trail.className = 'cursor-trail';
+                trail.style.left = `${posX}px`;
+                trail.style.top = `${posY}px`;
+                document.body.appendChild(trail);
+                setTimeout(() => trail.remove(), 800);
+            }
+        });
+
+        document.addEventListener('click', (e) => {
+            // Hexagonal Ripple Visual
+            const ripple = document.createElement('div');
+            ripple.className = 'ripple';
+            ripple.style.left = `${e.clientX}px`; ripple.style.top = `${e.clientY}px`;
+            document.body.appendChild(ripple);
+            setTimeout(() => ripple.remove(), 700);
+
+            // Honeycomb click burst
+            if (hexagons) {
+                hexagons.forEach(hex => {
+                    let dx = e.clientX - hex.x; let dy = e.clientY - hex.y;
+                    let dist = Math.sqrt(dx*dx + dy*dy);
+                    if (dist < 250) {
+                        hex.glow = Math.max(hex.glow, 1.5 - (dist / 250)); // Bright burst
+                    }
+                });
+            }
+        });
+
+        document.querySelectorAll('a, button, .nav-item, .flip-card, .accordion, .stat-card, .theme-toggle').forEach(el => {
+            el.addEventListener('mouseenter', () => {
+                cursorOutline.style.width = '65px'; cursorOutline.style.height = '65px';
+                cursorDot.style.transform = 'translate(-50%, -50%) scale(0.5)';
+            });
+            el.addEventListener('mouseleave', () => {
+                cursorOutline.style.width = '40px'; cursorOutline.style.height = '40px';
+                cursorDot.style.transform = 'translate(-50%, -50%) scale(1)';
+            });
+        });
+
+        // --- 2. Interactive Tilt Cards ---
+        const tiltCards = document.querySelectorAll('.tilt-card');
+        tiltCards.forEach(card => {
+            card.addEventListener('mousemove', (e) => {
+                const rect = card.getBoundingClientRect();
+                const x = e.clientX - rect.left; const y = e.clientY - rect.top;
+                const centerX = rect.width / 2; const centerY = rect.height / 2;
+                const rotateX = ((y - centerY) / centerY) * -8;
+                const rotateY = ((x - centerX) / centerX) * 8;
+                card.style.transform = `perspective(1000px) rotateX(${rotateX}deg) rotateY(${rotateY}deg) scale3d(1.02, 1.02, 1.02)`;
+            });
+            card.addEventListener('mouseleave', () => {
+                card.style.transform = 'perspective(1000px) rotateX(0deg) rotateY(0deg) scale3d(1, 1, 1)';
+            });
+        });
+
+        // --- 3. Premium Magnetic Buttons ---
+        document.querySelectorAll('.magnetic').forEach(elem => {
+            elem.addEventListener('mousemove', e => {
+                const rect = elem.getBoundingClientRect();
+                const x = e.clientX - rect.left - rect.width / 2;
+                const y = e.clientY - rect.top - rect.height / 2;
+                elem.style.transform = `translate(${x * 0.15}px, ${y * 0.15}px)`;
+            });
+            elem.addEventListener('mouseleave', () => {
+                elem.style.transform = 'translate(0px, 0px)';
+            });
+        });
+
+        // --- 4. Interactive Canvas (Honeycomb Grid + Connected Network Pollen) ---
+        const canvas = document.getElementById('honeycomb-canvas');
+        const ctx = canvas.getContext('2d');
+        let hexagons = [];
+        let pollenParticles = [];
+        let mouse = { x: null, y: null };
+        const hexRadius = 35; 
+        const hexWidth = Math.sqrt(3) * hexRadius;
+        const hexHeight = 2 * hexRadius;
+
+        window.addEventListener('mousemove', e => { mouse.x = e.x; mouse.y = e.y; });
+        window.addEventListener('mouseout', () => { mouse.x = undefined; mouse.y = undefined; });
+
+        function initHexagons() {
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+            hexagons = [];
+            pollenParticles = [];
+            const cols = Math.ceil(canvas.width / hexWidth) + 1;
+            const rows = Math.ceil(canvas.height / (hexHeight * 0.75)) + 1;
+
+            for(let r = 0; r < rows; r++) {
+                for(let c = 0; c < cols; c++) {
+                    let x = c * hexWidth + (r % 2 === 1 ? hexWidth/2 : 0);
+                    let y = r * hexHeight * 0.75;
+                    hexagons.push({ x: x, y: y, glow: 0, baseOpacity: Math.random() * 0.04 + 0.01 });
+                }
+            }
+
+            // Init floating pollen network
+            let numPollen = (canvas.width * canvas.height) / 20000;
+            for(let i = 0; i < numPollen; i++) {
+                pollenParticles.push({
+                    x: Math.random() * canvas.width,
+                    y: Math.random() * canvas.height,
+                    size: Math.random() * 2 + 1,
+                    speedY: Math.random() * -0.5 - 0.1,
+                    speedX: (Math.random() - 0.5) * 0.4,
+                    opacity: Math.random() * 0.5 + 0.2
+                });
+            }
+        }
+
+        function drawHexagon(x, y, radius, fillStyle, strokeStyle) {
+            ctx.beginPath();
+            for (let i = 0; i < 6; i++) {
+                const angle = (Math.PI / 3) * i - Math.PI / 6;
+                const hx = x + radius * Math.cos(angle);
+                const hy = y + radius * Math.sin(angle);
+                if (i === 0) ctx.moveTo(hx, hy);
+                else ctx.lineTo(hx, hy);
+            }
+            ctx.closePath();
+            if(fillStyle) { ctx.fillStyle = fillStyle; ctx.fill(); }
+            if(strokeStyle) { ctx.strokeStyle = strokeStyle; ctx.lineWidth = 1; ctx.stroke(); }
+        }
+
+        function animateHexagons() {
+            requestAnimationFrame(animateHexagons);
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+            const isDark = document.documentElement.getAttribute('data-theme') === 'dark';
+            const strokeColor = isDark ? 'rgba(249, 168, 38, 0.08)' : 'rgba(92, 64, 51, 0.04)';
+            const time = Date.now() * 0.001; 
+
+            hexagons.forEach(hex => {
+                if (mouse.x && mouse.y) {
+                    let dx = mouse.x - hex.x;
+                    let dy = mouse.y - hex.y;
+                    let dist = Math.sqrt(dx*dx + dy*dy);
+                    if (dist < 180) {
+                        hex.glow = Math.max(hex.glow, 1 - (dist / 180));
+                    }
+                }
+                hex.glow *= 0.94;
+
+                let pulse = Math.sin(time * 2 + (hex.x * 0.01) + (hex.y * 0.01)) * 0.02;
+                let fillOpacity = Math.max(0, hex.baseOpacity + pulse + (hex.glow * 0.5));
+                let fillStyle = `rgba(249, 168, 38, ${fillOpacity})`;
+
+                drawHexagon(hex.x, hex.y, hexRadius - 1.5, fillStyle, strokeColor);
+            });
+
+            // Draw Pollen and connecting network lines
+            for (let i = 0; i < pollenParticles.length; i++) {
+                let p = pollenParticles[i];
+                p.y += p.speedY; p.x += p.speedX;
+                if(p.y < 0) { p.y = canvas.height; p.x = Math.random() * canvas.width; }
+
+                ctx.beginPath();
+                ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
+                ctx.fillStyle = `rgba(249, 168, 38, ${p.opacity})`;
+                ctx.fill();
+
+                // Draw network lines between close particles to simulate a connected cluster
+                for (let j = i + 1; j < pollenParticles.length; j++) {
+                    let p2 = pollenParticles[j];
+                    let dist = Math.hypot(p.x - p2.x, p.y - p2.y);
+                    if (dist < 90) {
+                        ctx.beginPath();
+                        ctx.moveTo(p.x, p.y);
+                        ctx.lineTo(p2.x, p2.y);
+                        ctx.strokeStyle = `rgba(249, 168, 38, ${0.15 * (1 - dist/90)})`;
+                        ctx.lineWidth = 0.5;
+                        ctx.stroke();
+                    }
+                }
+            }
+        }
+
+        window.addEventListener('resize', initHexagons);
+
+        // --- 5. Loading Overlay ---
+        window.addEventListener('load', () => {
+            initHexagons(); 
+            animateHexagons();
+            setTimeout(() => {
+                const loader = document.getElementById('loader');
+                loader.style.opacity = '0'; setTimeout(() => loader.style.visibility = 'hidden', 800);
+            }, 1200);
+        });
+
+        // --- 6. Theme Toggle ---
+        const themeBtn = document.getElementById('theme-btn');
+        themeBtn.addEventListener('click', () => {
+            const currentTheme = document.documentElement.getAttribute('data-theme');
+            const newTheme = currentTheme === 'dark' ? 'light' : 'dark';
+            document.documentElement.setAttribute('data-theme', newTheme);
+            themeBtn.innerHTML = newTheme === 'dark' ? '<i class="fa-solid fa-sun fa-spin"></i>' : '<i class="fa-solid fa-moon fa-shake"></i>';
+            if(chartsRendered) updateChartColors(newTheme);
+        });
+
+        // --- 7. Mouse Spotlight Glow ---
+        document.querySelectorAll('.glow-effect').forEach(card => {
+            card.addEventListener('mousemove', e => {
+                const rect = card.getBoundingClientRect();
+                card.style.setProperty('--mouse-x', `${e.clientX - rect.left}px`);
+                card.style.setProperty('--mouse-y', `${e.clientY - rect.top}px`);
+            });
+        });
+
+        // --- 8. Scroll Progress ---
+        const contentScroll = document.getElementById('content-scroll');
+        const progressBar = document.getElementById('scroll-progress');
+        contentScroll.addEventListener('scroll', () => {
+            const scrollTotal = contentScroll.scrollHeight - contentScroll.clientHeight;
+            const scrollPercentage = scrollTotal > 0 ? (contentScroll.scrollTop / scrollTotal) * 100 : 0;
+            progressBar.style.width = scrollPercentage + '%';
+        });
+
+        // --- 9. Navigation & Section Rendering ---
+        const navItems = document.querySelectorAll('.nav-item');
+        const sections = document.querySelectorAll('.section');
+        const topbarTitle = document.getElementById('topbar-title');
+        let chartsRendered = false; let chartInstances = {};
+
+        navItems.forEach(item => {
+            item.addEventListener('click', () => {
+                navItems.forEach(nav => nav.classList.remove('active'));
+                item.classList.add('active');
+                topbarTitle.innerHTML = item.innerHTML;
+
+                sections.forEach(section => section.classList.remove('active'));
+                const targetId = item.getAttribute('data-target');
+                const targetSection = document.getElementById(targetId);
+
+                void targetSection.offsetWidth; // Reflow
+                targetSection.classList.add('active');
+                contentScroll.scrollTop = 0; 
+
+                if(targetId === 'sec-exec') runCounters();
+                if((targetId === 'sec-funds' || targetId === 'sec-financial') && !chartsRendered) {
+                    renderCharts(); chartsRendered = true;
+                }
+            });
+        });
+
+        // --- 10. Accordions & Counters ---
+        document.querySelectorAll(".accordion").forEach(acc => {
+            acc.addEventListener("click", function() {
+                this.classList.toggle("active");
+                const panel = this.nextElementSibling;
+                panel.style.maxHeight = panel.style.maxHeight ? null : panel.scrollHeight + "px";
+            });
+        });
+
+        function runCounters() {
+            document.querySelectorAll('.counter').forEach(counter => {
+                counter.innerText = '0';
+                const target = +counter.getAttribute('data-target');
+                const updateCounter = () => {
+                    const c = +counter.innerText; const inc = target / 40;
+                    if (c < target) { counter.innerText = `${Math.ceil(c + inc)}`; setTimeout(updateCounter, 25); } 
+                    else { counter.innerText = target; }
+                };
+                updateCounter();
+            });
+        }
+        runCounters();
+
+        // --- 11. Charts.js ---
+        Chart.defaults.color = '#888';
+        Chart.defaults.font.family = 'Poppins';
+
+        function renderCharts() {
+            const theme = document.documentElement.getAttribute('data-theme');
+            const textColor = theme === 'dark' ? '#fdfbf7' : '#2c1e16';
+            const gridColor = theme === 'dark' ? 'rgba(255,255,255,0.05)' : 'rgba(0,0,0,0.05)';
+
+            const ctxFunds = document.getElementById('fundsChart');
+            if(ctxFunds) {
+                chartInstances.funds = new Chart(ctxFunds, {
+                    type: 'doughnut',
+                    data: {
+                        labels: ['Equity', 'State Aid', 'Loan', 'Memberships'],
+                        datasets: [{
+                            data: [12000, 3378663, 420000, 5398076],
+                            backgroundColor: ['#b38b72', '#f9a826', '#ebd9c8', '#5c4033'],
+                            borderWidth: 0, hoverOffset: 15
+                        }]
+                    },
+                    options: {
+                        responsive: true, maintainAspectRatio: false, cutout: '75%',
+                        plugins: { legend: { position: 'right', labels: { color: textColor, padding: 20 } } }
+                    }
+                });
+            }
+
+            const ctxFlow = document.getElementById('cashFlowChart');
+            if(ctxFlow) {
+                chartInstances.flow = new Chart(ctxFlow, {
+                    type: 'bar',
+                    data: {
+                        labels: ['2025', '2026', '2027', '2028', '2029'],
+                        datasets: [
+                            { label: 'Cash Inflows', data: [423001, 1655433, 1911117, 2672644, 4363779], backgroundColor: '#f9a826', borderRadius: 8, barPercentage: 0.7 },
+                            { label: 'Cash Outflows', data: [357982, 1195379, 1455650, 2003738, 2644850], backgroundColor: '#5c4033', borderRadius: 8, barPercentage: 0.7 }
+                        ]
+                    },
+                    options: {
+                        responsive: true, maintainAspectRatio: false,
+                        interaction: { mode: 'index', intersect: false },
+                        scales: {
+                            y: { grid: { color: gridColor }, ticks: { color: textColor } },
+                            x: { grid: { display: false }, ticks: { color: textColor, font: {weight: 'bold'} } }
+                        },
+                        plugins: { legend: { labels: { color: textColor, usePointStyle: true } } },
+                        animation: { duration: 2500, easing: 'easeOutQuart' }
+                    }
+                });
+            }
+        }
+
+        function updateChartColors(theme) {
+            const textColor = theme === 'dark' ? '#fdfbf7' : '#2c1e16';
+            const gridColor = theme === 'dark' ? 'rgba(255,255,255,0.05)' : 'rgba(0,0,0,0.05)';
+            if(chartInstances.funds) {
+                chartInstances.funds.options.plugins.legend.labels.color = textColor;
+                chartInstances.funds.update();
+            }
+            if(chartInstances.flow) {
+                chartInstances.flow.options.scales.y.grid.color = gridColor;
+                chartInstances.flow.options.scales.y.ticks.color = textColor;
+                chartInstances.flow.options.scales.x.ticks.color = textColor;
+                chartInstances.flow.options.plugins.legend.labels.color = textColor;
+                chartInstances.flow.update();
+            }
+        }
+
+    </script>
+</body>
+</html>
